@@ -125,7 +125,8 @@ details.box>summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;
 .chip:hover{border-color:var(--gold)}
 /* reader */
 .rbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;position:sticky;top:62px;z-index:5;background:var(--bg);padding:6px 0}
-.rbar label{display:none}
+.rbar>div:not(.cols)>label{display:none}
+.rbar .cols{grid-column:1/-1;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rbar .cols label{flex:none;font-size:13px;padding:5px 11px}
 .rbar select{border-radius:12px;background:var(--surf);border-color:transparent;font-weight:600;font-size:14.5px}
 .cols{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .ra{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:500;direction:rtl;text-align:right;color:var(--red);font-size:17px;line-height:1.9}
@@ -217,8 +218,7 @@ a{color:var(--red2)}
  <ul class="res" id="sres"></ul>
 </section>
 <section id="v-read">
- <div class="rbar"><div><label for="rbook" data-i="book">Book</label><select id="rbook"></select></div><div><label for="rsec" data-i="section">Section</label><select id="rsec"></select></div></div>
- <div class="cols"><label><input type="checkbox" id="colA" checked> <span data-i="colA">Arabic</span></label><label><input type="checkbox" id="colR" checked> <span data-i="colR">Coptic in Arabic letters</span></label><label><input type="checkbox" id="colC" checked> <span data-i="colC">Coptic</span></label><label><input type="checkbox" id="colE" checked> <span data-i="colE">English</span></label></div>
+ <div class="rbar"><div><label for="rbook" data-i="book">Book</label><select id="rbook"></select></div><div><label for="rsec" data-i="section">Section</label><select id="rsec"></select></div><div class="cols"><label><input type="checkbox" id="colA" checked> <span data-i="colA">Arabic</span></label><label><input type="checkbox" id="colR" checked> <span data-i="colR">Coptic in Arabic letters</span></label><label><input type="checkbox" id="colC" checked> <span data-i="colC">Coptic</span></label><label><input type="checkbox" id="colE" checked> <span data-i="colE">English</span></label></div></div>
  <div class="book" id="reader"></div>
  <div class="row"><button class="btn alt" id="more" data-i="more">Show more</button></div>
 </section>
@@ -508,11 +508,12 @@ function startHear(){const SR=window.SpeechRecognition||window.webkitSpeechRecog
  // iPhone: speech recognition and a second microphone stream can't run together, so words go first there
  if(!IOS||!SR)startAudio();setMicUI(true);hstate(T('hearing'));
  if(!SR){if(IOS&&navigator.standalone){hstate(T('iosPwa'))}else if(!TUNES){hstate(T('noSR'));stopHear()}else hstate(T('melOnly'));return}
- rec=new SR();rec.lang=$('#hlang').value;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;heard='';ALTS=[];
+ rec=new SR();const L0=$('#hlang').value;const LANGS=L0==='ar-EG'?(IOS?['ar-SA','ar-EG','ar-AE','ar']:['ar-EG','ar-SA','ar']):[L0];let li=+(sessionStorage.getItem('lahn-li')||0)%LANGS.length;rec.lang=LANGS[li];rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;heard='';ALTS=[];
  rec.onresult=e=>{let fin='',int='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){fin+=r[0].transcript+' ';ALTS=[...r].slice(1).map(a=>a.transcript)}else int+=r[0].transcript}
   if(fin)heard=(heard+' '+fin).trim().split(/\s+/).slice(-14).join(' ');const words=(heard+' '+int).trim().split(/\s+/).slice(-10).join(' ');if(!words)return;
   $('#q').value=words;const hd=$('#heard');hd.hidden=false;hd.textContent=T('heardLbl')+' '+words;clearTimeout(hearT);const go=()=>{if(hearBusy){hearT=setTimeout(go,300);return}hearBusy=true;try{runSearch(true)}finally{hearBusy=false}};hearT=setTimeout(go,fin?50:600)};
- rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;const r0=rec;rec=null;try{r0.onend=null}catch(x){}if(TUNES&&listening){if(IOS)startAudio();hstate(IOS&&(e.error==='service-not-allowed'||e.error==='not-allowed')?T('iosSiri'):T('melOnly'));return}hstate(e.error==='not-allowed'||e.error==='service-not-allowed'?T('mic'):T('srErr')+' ('+e.error+')');stopHear()};
+ rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;if((e.error==='language-not-supported'||e.error==='bad-grammar')&&li+1<LANGS.length){li++;try{sessionStorage.setItem('lahn-li',li)}catch(x){}try{rec.lang=LANGS[li];setTimeout(()=>{try{rec&&rec.start()}catch(x){}},200);return}catch(x){}}
+  window.__srErr=e.error;const r0=rec;rec=null;try{r0.onend=null}catch(x){}if(TUNES&&listening){if(IOS)startAudio();hstate((IOS&&(e.error==='service-not-allowed'||e.error==='not-allowed')?T('iosSiri'):T('melOnly'))+' ['+e.error+']');return}hstate(e.error==='not-allowed'||e.error==='service-not-allowed'?T('mic'):T('srErr')+' ('+e.error+')');stopHear()};
  rec.onend=()=>{if(rec&&listening)setTimeout(()=>{if(rec&&listening)try{rec.start()}catch(e){rec=null;if(IOS&&TUNES){startAudio();hstate(T('melOnly'))}}},IOS?250:0)};
  try{rec.start()}catch(e){rec=null}
  if(IOS){let got=false;const r1=rec;const oo=rec&&rec.onresult;if(rec)rec.onresult=e=>{got=true;oo(e)};
