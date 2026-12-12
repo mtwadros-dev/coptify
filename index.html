@@ -160,6 +160,36 @@ a{color:var(--red2)}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mut)}
  .brand span{font-size:19px}.ring{width:190px;height:190px}.mic{width:132px;height:132px}}
 @media(min-width:601px){.day span{display:inline;opacity:.8;margin-inline-start:6px}}
+
+/* ---- Listen: sanctuary screen ---- */
+.feats[hidden]{display:none}
+#v-listen .hero{position:relative;margin:-14px calc(50% - 50vw) 0;padding:18px 20px 34px;min-height:calc(100svh - 150px);align-content:center;gap:10px;color:#fff;
+ background:radial-gradient(120% 70% at 50% 38%,#a3262e 0%,#7a1820 45%,#4a0d12 100%);overflow:hidden;isolation:isolate}
+#v-listen .hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.08;background-size:56px 56px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e9c46a' stroke-width='1.4'%3E%3Cpath d='M28 16v24M16 28h24'/%3E%3Ccircle cx='28' cy='16' r='2.4'/%3E%3Ccircle cx='28' cy='40' r='2.4'/%3E%3Ccircle cx='16' cy='28' r='2.4'/%3E%3Ccircle cx='40' cy='28' r='2.4'/%3E%3C/g%3E%3C/svg%3E")}
+#v-listen .hero h2{color:#fff;font-size:27px;letter-spacing:-.015em;margin:18px 0 0}
+#v-listen .hero .note{color:rgba(255,255,255,.78);font-size:15.5px;max-width:34ch}
+#v-listen .mini{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 26px;color:#f3d68e;font-size:14px;font-weight:600;background:none;padding:0}
+#v-listen .mini b{color:#fff;font-weight:700}
+#v-listen .mini .pill{background:rgba(233,196,106,.16);color:#f3d68e;border:1px solid rgba(233,196,106,.35)}
+#v-listen .mini span:last-child{color:rgba(255,255,255,.7);font-weight:500}
+#v-listen .ring{width:min(62vw,250px);height:min(62vw,250px);display:grid;place-items:center;position:relative;border-radius:50%;background:none;box-shadow:none}
+#v-listen .ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(233,196,106,.55);box-shadow:0 0 0 14px rgba(233,196,106,.07),0 0 0 30px rgba(233,196,106,.04)}
+#v-listen .mic{width:62%;height:62%;border-radius:50%;border:0;background:#fff;color:#8c1d24;display:grid;place-items:center;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 -6px 14px rgba(140,29,36,.12);cursor:pointer;transition:transform .15s}
+#v-listen .mic:active{transform:scale(.96)}
+#v-listen .mic svg{width:38%;height:38%}
+#v-listen .mic.on{background:#e9c46a;color:#4a0d12}
+#v-listen .wave{position:absolute;inset:12%;border-radius:50%;border:2px solid rgba(233,196,106,.7);opacity:0;pointer-events:none}
+#v-listen .ring.on .wave{animation:copw 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+#v-listen .ring.on .w2{animation-delay:.8s}#v-listen .ring.on .w3{animation-delay:1.6s}
+@keyframes copw{0%{transform:scale(.62);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+#v-listen .heard{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:18px;padding:10px 16px;max-width:min(92vw,520px);font-size:16px;line-height:1.6;margin:6px 0 0;backdrop-filter:blur(6px)}
+.lset{position:absolute;top:12px;inset-inline-end:14px;z-index:3}
+.lset summary{list-style:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12);cursor:pointer}
+.lset summary::-webkit-details-marker{display:none}
+.lsheet{position:absolute;inset-inline-end:0;top:50px;width:min(84vw,320px);background:var(--bg);color:var(--ink);border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:grid;gap:10px;text-align:start}
+.lsheet .seg,.lsheet select{width:100%}
+@media (prefers-reduced-motion:reduce){#v-listen .ring.on .wave{animation:none;opacity:.5}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#8C1D24"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body>
@@ -170,15 +200,15 @@ a{color:var(--red2)}
 <main>
 <section id="v-listen">
  <div class="hero">
+  <details class="lset"><summary aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></summary><div class="lsheet"><div class="seg" role="group" aria-label="Listen as"><label class="sr" for="hlang" data-i="hearLang">Listen as</label><select id="hlang"><option value="ar-EG">عربي (مصر)</option><option value="en-US">English</option></select></div><div class="seg"><label class="sr" for="heng" data-i="engLbl">Listening engine</label><select id="heng"><option value="auto" data-i="engAuto">Engine: automatic</option><option value="ai" data-i="engAi">Engine: Coptify AI (works on iPhone)</option><option value="sr" data-i="engSr">Engine: phone speech recognition</option></select></div></div></details>
+  <div class="mini" id="todayMini"></div>
   <div class="ring" id="ring"><span class="wave"></span><span class="wave w2"></span><span class="wave w3"></span><button class="mic" id="hear2" aria-label="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
   <h2 data-i="heroH">Tap to find where they are</h2>
   <p class="note" id="hstate2" data-i="heroNote">Hold your phone toward the sound.</p>
   <p class="heard" id="heard" hidden></p>
-  <div class="seg" role="group" aria-label="Listen as"><label class="sr" for="hlang" data-i="hearLang">Listen as</label><select id="hlang"><option value="ar-EG">عربي (مصر)</option><option value="en-US">English</option></select></div><div class="seg"><label class="sr" for="heng" data-i="engLbl">Listening engine</label><select id="heng"><option value="auto" data-i="engAuto">Engine: automatic</option><option value="ai" data-i="engAi">Engine: Coptify AI (works on iPhone)</option><option value="sr" data-i="engSr">Engine: phone speech recognition</option></select></div>
  </div>
- <div class="mini" id="todayMini"></div>
  <ul class="res" id="hres"></ul>
- <div class="feats" id="feats"><div><b data-i="f1h">Any spelling</b><span data-i="f1">Coptic, Arabic or Franco letters, or the meaning.</span></div><div><b data-i="f2h">Five books inside</b><span data-i="f2">The three Liturgies, Raising of Incense, both Psalmodies and the Agpeya.</span></div><div><b data-i="f3h">Three languages</b><span data-i="f3">Coptic, English and Arabic side by side.</span></div></div>
+ <div class="feats" id="feats" hidden><div><b data-i="f1h">Any spelling</b><span data-i="f1">Coptic, Arabic or Franco letters, or the meaning.</span></div><div><b data-i="f2h">Five books inside</b><span data-i="f2">The three Liturgies, Raising of Incense, both Psalmodies and the Agpeya.</span></div><div><b data-i="f3h">Three languages</b><span data-i="f3">Coptic, English and Arabic side by side.</span></div></div>
  <details class="box" style="margin-top:32px"><summary style="cursor:pointer;font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:center" data-i="tuneH">Tune matching (beta) — teach it recordings</summary>
  <div class="grid" style="margin-top:16px">
   <div>
@@ -500,7 +530,7 @@ $('#ex').addEventListener('click',e=>{if(e.target.matches('.chip')){$('#q').valu
 
 // ---------- hear words (speech -> text -> phonetic search) ----------
 let rec=null,heard='',listening=false,hearT=0,hearBusy=false;
-function setMicUI(on){$('#hear').textContent=on?'■':'🎤';$('#hear2').classList.toggle('on',on);$('#ring').classList.toggle('on',on);if(on)$('#ring').classList.remove('found');$('#feats').hidden=on||!!$('#hres').children.length;if(!on){$('#hstate').textContent='';$('#hstate2').textContent=T('heroNote')}}
+function setMicUI(on){$('#hear').textContent=on?'■':'🎤';$('#hear2').classList.toggle('on',on);$('#ring').classList.toggle('on',on);if(on)$('#ring').classList.remove('found');$('#feats').hidden=true;if(!on){$('#hstate').textContent='';$('#hstate2').textContent=T('heroNote')}}
 function hstate(s){$('#hstate').textContent=s;$('#hstate2').textContent=s}
 function stopHear(){listening=false;asrStop();if(rec){rec.onend=null;try{rec.stop()}catch(e){}rec=null}stopAudio();setMicUI(false)}
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
